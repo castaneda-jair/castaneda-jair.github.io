@@ -7,7 +7,7 @@ const props = defineProps<{ project: Project; href: string }>();
 const { locale, t } = useLocale();
 const root = ref<HTMLElement>(), index = ref(0), paused = ref(false), visible = ref(false), drag = ref(0), dragging = ref(false);
 let start = 0, timer: ReturnType<typeof setInterval> | undefined, observer: IntersectionObserver, abort: AbortController, motion: MediaQueryList;
-const images = computed(() => props.project.gallery);
+const images = computed(() => props.project.gallery.filter(image => !('detailOnly' in image && image.detailOnly)));
 function go(next: number) { index.value = (next + images.value.length) % images.value.length; drag.value = 0; schedule(); }
 function schedule() {
  clearInterval(timer);

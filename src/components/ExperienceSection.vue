@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import Section from './Section.vue';
 import ExperienceRole from './ExperienceRole.vue';
-import { companies } from '../lib/content';
+import { companies, experience } from '../lib/content';
 import { education } from '../data/education';
 import { site } from '../config/site';
 import { useLocale } from '../composables/useLocale';
 const { locale, t } = useLocale();
+const currentRoleId = experience.find(role => role.end === null)?.id;
 const dash = 'relative pl-[1.5em] before:absolute before:top-[0.8em] before:left-0 before:h-px before:w-[1em] before:bg-rule';
 </script>
 <template>
@@ -18,8 +19,8 @@ const dash = 'relative pl-[1.5em] before:absolute before:top-[0.8em] before:left
     <template v-else>{{ group.company }}</template>
    </h3>
    <p class="mt-0.5 font-mono text-[10px] tracking-wider text-dim uppercase">{{ [group.employment?.[locale], group.location?.[locale]].filter(Boolean).join(' · ') }}</p>
-   <ol class="border-l border-rule pl-4 mt-3 flex flex-col gap-4">
-    <ExperienceRole v-for="(role, roleIndex) in group.roles" :key="role.id" :role="role" :current="groupIndex === 0 && roleIndex === 0 && role.end === null"/>
+   <ol class="mt-3 flex flex-col gap-4 border-l border-rule pl-4">
+    <ExperienceRole v-for="role in group.roles" :key="role.id" :role="role" :multiple-roles="group.roles.length > 1" :current="role.id === currentRoleId" :highlight-expanded="!currentRoleId"/>
    </ol>
   </li>
  </ol>

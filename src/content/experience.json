@@ -144,7 +144,8 @@
     "role": "Co-Founder & Technical Instructor",
     "company": "ISIL Developers Club · Instituto San Ignacio de Loyola",
     "url": "https://www.linkedin.com/company/isil-developers-club/",
-    "location": { "es": "Presencial", "en": "On-site" },
+    "employment": { "es": "Autónomo", "en": "Self-employed" },
+    "location": { "es": "Sede Miraflores, Lima, Perú · Presencial", "en": "Miraflores Campus, Lima, Peru · On-site" },
     "summary": {
       "es": "Cofundé una comunidad estudiantil de desarrollo de software de más de 80 integrantes y dicté talleres de Angular 20.",
       "en": "Co-founded a student software development community with more than 80 members and led Angular 20 workshops."
@@ -157,8 +158,8 @@
           "en": "The community grew to more than 80 members."
         },
         "detail": {
-          "es": "Impulsé la difusión del club y la incorporación de estudiantes. Gestioné la aprobación institucional para realizar talleres de programación en un aula de ISIL.",
-          "en": "Promoted the club and recruited students. Secured institutional approval to hold programming workshops in an ISIL classroom."
+          "es": "Impulsé la difusión del club y la incorporación de estudiantes hasta superar los 80 integrantes. Gestioné la aprobación institucional para realizar talleres de programación en un aula de ISIL.",
+          "en": "Promoted the club and recruited students, growing the community to more than 80 members. Secured institutional approval to hold programming workshops in an ISIL classroom."
         },
         "stack": []
       },
@@ -169,16 +170,26 @@
           "en": "Hands-on Angular 20 workshop using a REST API for images."
         },
         "detail": {
-          "es": "Expliqué el origen y la evolución de Angular y guié a los participantes en la creación de una aplicación web desde cero que consumía una API REST de imágenes.",
-          "en": "Explained the origins and evolution of Angular and guided participants through building a web app from scratch using a REST API for images."
+          "es": "Expliqué el origen y la evolución de Angular y guié un taller de Angular 20 en el que los participantes crearon desde cero una aplicación web que consumía una API REST de imágenes.",
+          "en": "Explained the origins and evolution of Angular and led an Angular 20 workshop where participants built a web app from scratch using a REST API for images."
         },
         "stack": ["angular"]
+      },
+      {
+        "title": { "es": "Sitio web del club", "en": "Club website" },
+        "detail": {
+          "es": "Desarrollé en React el sitio web de ISIL Developers Club.",
+          "en": "I built the ISIL Developers Club website in React."
+        },
+        "short": { "es": "Desarrollo del sitio en React.", "en": "Website development in React." },
+        "link": "https://isil-club.github.io/",
+        "stack": ["react"]
       }
     ],
     "keywords": {
-      "es": ["Angular 20", "API REST", "Talleres de programación"],
-      "en": ["Angular 20", "REST API", "Programming workshops"]
+      "es": ["Angular 20", "React", "NodeJS", "API REST", "Talleres de programación"],
+      "en": ["Angular 20", "React", "NodeJS", "REST API", "Programming workshops"]
     },
-    "stack": ["angular"]
+    "stack": ["angular", "nodejs", "react"]
   }
 ]

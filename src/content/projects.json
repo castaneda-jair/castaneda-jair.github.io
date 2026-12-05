@@ -4,6 +4,7 @@
     "title": "Koyora",
     "order": 1,
     "cover": "/images/projects/koyora/landing.bdddce4c79.webp",
+    "galleryLayout": "bento",
     "gallery": [
       {
         "src": "/images/projects/koyora/landing.bdddce4c79.webp",
@@ -17,6 +18,14 @@
         "caption": {
           "es": "Inicio de sesión en el espacio de trabajo.",
           "en": "Sign in to the workspace."
+        }
+      },
+      {
+        "src": "/images/projects/koyora/overview.a95e34a20f.webp",
+        "detailOnly": true,
+        "caption": {
+          "es": "Revisión de la propuesta y sus subtemas antes de iniciar la investigación.",
+          "en": "Reviewing the proposed outline and its subtopics before research begins."
         }
       },
       {
@@ -36,27 +45,58 @@
       "postgresql",
       "python",
       "fastapi",
-      "pydanticai",
-      "logfire",
-      "opentelemetry",
-      "oauth2",
-      "tailwindcss",
-      "pdfjs",
-      "libreoffice",
-      "docker"
+      "pydanticai"
     ],
     "description": {
       "es": "Asistente para preparar trabajos académicos: desde la consigna y la propuesta hasta la investigación, la redacción y la revisión de Word y PDF.",
       "en": "An assistant for academic writing: from the brief and an approved outline to research, drafting and Word/PDF review."
     },
+    "caseStudy": {
+      "summary": {
+        "es": "Koyora convierte una consigna en un documento académico revisable, con fuentes trazables y avances visibles en cada etapa.",
+        "en": "Koyora turns an assignment brief into a reviewable academic document, with traceable sources and visible progress at every stage."
+      },
+      "workflow": [
+        {
+          "title": { "es": "Adjuntar la consigna", "en": "Attach the brief" },
+          "detail": { "es": "Carga las instrucciones y los archivos de referencia.", "en": "Upload the instructions and reference files." }
+        },
+        {
+          "title": { "es": "Aprobar la propuesta", "en": "Approve the outline" },
+          "detail": { "es": "Revisa la estructura antes de que empiece la investigación.", "en": "Review the outline before research begins." }
+        },
+        {
+          "title": { "es": "Investigar con fuentes", "en": "Research with sources" },
+          "detail": { "es": "Sigue la búsqueda de evidencias y la redacción por etapas.", "en": "Follow the evidence gathering and drafting as they progress." }
+        },
+        {
+          "title": { "es": "Revisar y exportar", "en": "Review and export" },
+          "detail": { "es": "Consulta las observaciones en el visor y descarga el Word o PDF.", "en": "Review the notes in the viewer and download the Word or PDF file." }
+        }
+      ],
+      "decisions": [
+        {
+          "title": { "es": "Avance visible durante la ejecución", "en": "Visible progress throughout the run" },
+          "detail": {
+            "es": "Phoenix LiveView actualiza el registro de actividad mientras el motor de Python investiga y redacta en segundo plano.",
+            "en": "Phoenix LiveView updates the activity log while the Python engine researches and drafts in the background."
+          }
+        },
+        {
+          "title": { "es": "Fuentes que se pueden verificar", "en": "Sources readers can verify" },
+          "detail": {
+            "es": "El motor conserva las fuentes que encuentra en OpenAlex y Crossref junto con las evidencias, para que el usuario pueda revisar en qué se apoya el documento.",
+            "en": "The engine saves sources from OpenAlex and Crossref alongside the evidence so users can check what supports the document."
+          }
+        }
+      ]
+    },
     "content": {
       "es": [
-        "Koyora reúne el pedido, la investigación y la escritura de trabajos académicos en un mismo flujo. El usuario puede adjuntar una consigna, revisar la propuesta y seguir el desarrollo del documento por etapas.",
         "La interfaz en Phoenix LiveView se conecta con un motor privado de Python y FastAPI. La investigación conserva fuentes y evidencias; la entrega incluye un visor PDF, archivos Word/PDF y observaciones para revisar el resultado antes de utilizarlo.",
         "La autenticación admite cuentas locales y acceso con Google mediante OAuth 2.0 y OpenID Connect, implementado con Assent. El callback valida la identidad y el correo verificado antes de crear o vincular la cuenta y abrir la sesión en Phoenix."
       ],
       "en": [
-        "Koyora brings the brief, research and academic writing into one workflow. Users can attach an assignment, review the proposed outline and follow the document as it develops through each stage.",
         "The Phoenix LiveView interface connects to a private Python and FastAPI engine. Research keeps track of sources and evidence; the output includes a PDF viewer, Word/PDF files and observations to review before using the document.",
         "Authentication supports local accounts and Google sign-in through OAuth 2.0 and OpenID Connect, implemented with Assent. The callback validates the identity and verified email before creating or linking the account and opening the Phoenix session."
       ]
@@ -145,7 +185,7 @@
   },
   {
     "title": "Melon Podoromo",
-    "order": 2,
+    "order": 3,
     "cover": "/images/projects/melon-podoromo/landing.png",
     "gallery": [
       {
@@ -201,7 +241,7 @@
   },
   {
     "title": "Unsplash Box",
-    "order": 3,
+    "order": 4,
     "cover": "/images/projects/unsplash-box/home.png",
     "gallery": [
       {
@@ -264,5 +304,72 @@
     "id": "unsplash-box",
     "videos": [],
     "repoVisibility": "private"
+  },
+  {
+    "id": "microservices-java-bff",
+    "title": "Microservicios financieros · Java BFF",
+    "order": 2,
+    "cover": "/images/projects/microservices-java-bff/architecture.png",
+    "coverFit": "contain",
+    "gallery": [
+      {
+        "src": "/images/projects/microservices-java-bff/architecture.png",
+        "caption": {
+          "es": "Diagrama del proyecto. Incluye cinco servicios implementados y dos extensiones previstas: transacciones y notificaciones.",
+          "en": "Project architecture. It includes five implemented services and two planned extensions: transactions and notifications."
+        }
+      }
+    ],
+    "repoUrl": "https://github.com/Anemone3/microservices-java-bff",
+    "repoVisibility": "public",
+    "stack": ["springboot", "postgresql", "oauth2", "docker"],
+    "description": {
+      "es": "Backend financiero en Java 17 y Spring Boot, con APIs específicas para web y móvil. El BFF móvil reúne los datos del cliente, sus cuentas y sus productos financieros en una sola respuesta.",
+      "en": "A financial backend in Java 17 and Spring Boot, with dedicated APIs for web and mobile. The mobile BFF combines customer details, accounts and financial products in a single response."
+    },
+    "caseStudy": {
+      "apiExample": {
+        "title": { "es": "Consulta financiera consolidada", "en": "Consolidated financial lookup" },
+        "detail": {
+          "es": "El BFF móvil recibe un código cifrado, busca al cliente por su documento y usa su ID para consultar los productos asociados. La respuesta de ejemplo usa datos ficticios.",
+          "en": "The mobile BFF receives an encrypted code, looks up the customer by their document number, and uses their ID to find associated products. The example response uses fictional data."
+        },
+        "request": "GET /api/customer-finances/{documentNumber}",
+        "response": {
+          "names": "Lucía Elena",
+          "surnames": "Ríos Vega",
+          "documentType": "DNI",
+          "documentNumber": "00000000",
+          "productsFinances": [
+            {
+              "id": "1001",
+              "accountNumber": "0000000001",
+              "balance": 1250.5,
+              "productFinance": {
+                "productId": "2001",
+                "productType": "AHORRO",
+                "description": "Cuenta de ahorros",
+                "interestRate": 0.02
+              }
+            }
+          ]
+        },
+        "collectionUrl": "https://github.com/Anemone3/microservices-java-bff/blob/main/MCS%20-%20Castaneda.postman_collection.json"
+      }
+    },
+    "content": {
+      "es": [
+        "Dos BFF exponen APIs para web y móvil. Spring WebFlux, WebClient y Project Reactor componen las respuestas de los servicios de clientes y productos. Los servicios de negocio usan Spring MVC y JPA con PostgreSQL.",
+        "Spring Authorization Server emite JWT mediante OAuth2. Los BFF validan los tokens y propagan X-Track-Id para seguir cada solicitud entre servicios.",
+        "Docker Compose levanta los cinco servicios y PostgreSQL. Las pruebas unitarias usan JUnit 5 y Mockito."
+      ],
+      "en": [
+        "Two BFFs expose APIs for web and mobile. Spring WebFlux, WebClient and Project Reactor compose responses from the customer and product services. The business services use Spring MVC and JPA with PostgreSQL.",
+        "Spring Authorization Server issues JWTs through OAuth2. The BFFs validate tokens and propagate X-Track-Id to trace each request across services.",
+        "Docker Compose runs the five services and PostgreSQL. Unit tests use JUnit 5 and Mockito."
+      ]
+    },
+    "features": { "es": [], "en": [] },
+    "videos": []
   }
 ]

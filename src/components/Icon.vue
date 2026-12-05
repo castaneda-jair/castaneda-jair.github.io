@@ -13,7 +13,9 @@ const strokes = {
   "arrow-left": "M10 19l-7-7m0 0l7-7m-7 7h18",
   "chevron-left": "M15 19l-7-7 7-7",
   "chevron-right": "M9 5l7 7-7 7",
+  close: "M6 6l12 12M18 6L6 18",
   download: "M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4",
+  maximize: "M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4",
 } as const;
 
 type IconName = keyof typeof paths | keyof typeof strokes;
