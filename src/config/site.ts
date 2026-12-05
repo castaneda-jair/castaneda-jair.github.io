@@ -3,13 +3,13 @@ export const site = {
   name: "Jair C.",
   url: "https://castaneda-jair.github.io",
   analyticsId: "G-9HK5NQ2DPJ",
-  email: "c.h.jair13@gmail.com",
+  email: "castaneda.jair.13@hotmail.com",
   /** Public path to a CV PDF (put the file in /public). Leave empty to hide the button. */
   cvUrl: "",
   repoUrl: "https://github.com/Anemone3/portfolio",
 } as const;
 
-export type SocialId = "github" | "linkedin" | "email";
+export type SocialId = "github" | "linkedin" | "email" | "cv";
 
 export interface Social {
   id: SocialId;
@@ -20,17 +20,18 @@ export interface Social {
 
 export const socials: Social[] = [
   {
-    id: "github",
-    label: "GitHub",
-    href: "https://github.com/Anemone3",
-    hidden: false,
-  },
-  {
     id: "linkedin",
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/castaneda-jair/",
     hidden: false,
   },
+  {
+    id: "github",
+    label: "GitHub",
+    href: "https://github.com/Anemone3",
+    hidden: false,
+  },
+  { id: "cv", label: "CV", href: "/cv_castaneda_jair.pdf", hidden: false },
   { id: "email", label: "Email", href: `mailto:${site.email}`, hidden: true },
 ];
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount } from 'vue';
+import Icon from './Icon.vue';
 import Section from './Section.vue';
 import { useLocale } from '../composables/useLocale';
 import { profileLinks, site } from '../config/site';
@@ -20,7 +21,17 @@ onBeforeUnmount(() => clearTimeout(timer));
   <h3 id="info-profile" class="font-display text-xl leading-none font-bold tracking-[-0.04em] uppercase lg:text-2xl">{{ t('info.profile') }}</h3>
   <div class="mt-[50px]">
    <div class="flex flex-col gap-[25px] sm:flex-row"><img src="/images/profile_1.png" :alt="t('info.photoAlt')" width="300" height="300" loading="lazy" class="size-[150px] shrink-0 object-cover object-top brightness-[0.99] contrast-110 saturate-[0.83]"/><p class="max-w-[40em] text-xs leading-[1.8] font-medium sm:-mt-[0.5em]">{{ t('info.description') }}</p></div>
-   <ul class="mt-[25px] flex flex-col items-start gap-[5px] sm:flex-row"><li v-for="link in profileLinks" :key="link.id"><a :href="link.href" target="_blank" rel="noopener noreferrer" class="inline-flex h-[35px] items-center rounded-[4px] bg-chip px-2.5 font-display text-xs font-bold transition-colors duration-200 hover:bg-hot hover:text-ink active:bg-hot-pressed active:text-white focus-visible:bg-hot focus-visible:text-ink">{{ link.label }}</a></li></ul>
+   <ul class="mt-[25px] flex flex-col items-start gap-[5px] sm:flex-row">
+    <li v-for="link in profileLinks" :key="link.id">
+     <a v-if="link.id === 'cv'" :href="link.href" download class="inline-flex h-[35px] items-center gap-2 rounded-[4px] border border-white/25 px-3 font-display text-xs font-bold transition-colors duration-200 hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent active:bg-accent/10">
+      <Icon name="download" :size="14"/>
+      {{ t('experience.cv') }}
+     </a>
+     <a v-else :href="link.href" target="_blank" rel="noopener noreferrer" class="inline-flex h-[35px] items-center rounded-[4px] bg-chip px-2.5 font-display text-xs font-bold transition-colors duration-200 hover:bg-hot hover:text-ink active:bg-hot-pressed active:text-white focus-visible:bg-hot focus-visible:text-ink">
+      {{ link.label }}
+     </a>
+    </li>
+   </ul>
   </div>
  </div>
  <div role="group" aria-labelledby="info-contact" class="mt-[100px]">

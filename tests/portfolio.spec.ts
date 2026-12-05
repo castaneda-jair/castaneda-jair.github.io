@@ -32,13 +32,26 @@ test('internal navigation, language and history keep the same document', async (
  await page.locator('[data-sidenav-link="experience"]').click();
  await expect(page.locator('#experience')).toBeInViewport();
  await expect(page).toHaveURL(/\/experience$/);
- await expect(page.locator('#experience details').first()).toHaveAttribute('open', '');
+ const fractalUp = page.getByRole('heading', { name: /FractalUp/ }).locator('..');
+ await expect(fractalUp.locator('time[datetime="2026-11-30"]')).toHaveCount(2);
+ await expect(fractalUp.getByText('Presente')).toHaveCount(0);
+ await expect(page.locator('#experience details[open]')).toHaveCount(0);
+ await expect(page.getByRole('heading', { name: /ISIL Developers Club/ })).toBeVisible();
+ await expect(page.getByText('Co-Founder & Technical Instructor')).toBeVisible();
  if (isMobile) await page.locator('[data-sidenav-toggle]').click();
  await page.locator('[data-sidenav-link="info"]').click();
  await expect(page.locator('#info')).toBeInViewport();
  const photo = page.locator('#info img');
  await expect(photo).toHaveAttribute('src', '/images/profile_1.png');
  await expect.poll(() => photo.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+ const profile = page.getByRole('group', { name: 'Profile' });
+ await expect(profile.getByRole('link')).toHaveText(['LinkedIn', 'GitHub', 'Descargar CV']);
+ const [cv] = await Promise.all([
+  page.waitForEvent('download'),
+  profile.getByRole('link', { name: 'Descargar CV' }).click(),
+ ]);
+ expect(cv.suggestedFilename()).toBe('cv_castaneda_jair.pdf');
+ expect(await cv.failure()).toBeNull();
  await expect(page.locator('[data-sidenav-link][aria-current="location"]')).toHaveCount(1);
  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => { (window as unknown as Record<string, unknown>).__copied = text; } } }));
  await page.locator('#info a[href^="mailto:"]').click();
