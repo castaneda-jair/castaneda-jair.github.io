@@ -103,15 +103,31 @@ test('project previews, carousel, keyboard and repeat visits work', async ({ pag
  await expect(koyora.locator('h3 + [data-carousel]')).toBeVisible();
  await expect(koyora.locator('[data-track] img')).toHaveCount(3);
  await expect(koyora.getByRole('list', { name: 'Stack' }).getByRole('listitem')).toHaveCount(6);
- const fade = page.locator('[data-projects-fade]');
- await expect(fade).toBeInViewport();
- const fadeBox = (await fade.boundingBox())!;
- expect(fadeBox.y + fadeBox.height).toBeCloseTo(page.viewportSize()!.height, 0);
  const rail = page.locator('#projects [data-project-list]');
+ const topEdge = page.locator('#projects [data-scroll-edge="top"]');
+ const bottomEdge = page.locator('#projects [data-scroll-edge="bottom"]');
+ await expect(topEdge).toBeHidden();
+ await expect(bottomEdge).toBeInViewport();
+ const railBox = (await rail.boundingBox())!;
+ const bottomBox = (await bottomEdge.boundingBox())!;
+ expect(bottomBox.y + bottomBox.height).toBeCloseTo(railBox.y + railBox.height, 0);
+ expect(bottomBox.width).toBeLessThanOrEqual(320);
+ await expect(bottomEdge.locator('div').first()).toHaveCSS('backdrop-filter', 'blur(2px)');
+ await expect(bottomEdge.locator('div').last()).toHaveCSS('backdrop-filter', 'blur(9px)');
+ await expect(bottomEdge).toHaveCSS('pointer-events', 'none');
+
+ await rail.evaluate(el => { el.scrollTop = (el.scrollHeight - el.clientHeight) / 2; });
+ await expect(topEdge).toBeInViewport();
+ await expect(bottomEdge).toBeInViewport();
+ expect((await topEdge.boundingBox())!.y).toBeCloseTo(railBox.y, 0);
+ expect((await bottomEdge.boundingBox())!.y).toBeCloseTo(bottomBox.y, 0);
+
  await rail.evaluate(el => { el.scrollTop = el.scrollHeight; });
- await expect(fade).toBeHidden();
+ await expect(topEdge).toBeInViewport();
+ await expect(bottomEdge).toBeHidden();
  await rail.evaluate(el => { el.scrollTop = 0; });
- await expect(fade).toBeInViewport();
+ await expect(topEdge).toBeHidden();
+ await expect(bottomEdge).toBeInViewport();
  await page.locator('[data-project-card="unsplash-box"]').first().hover();
  const panel = page.locator('[data-project-panel="unsplash-box"]');
  await expect(panel).toBeVisible();

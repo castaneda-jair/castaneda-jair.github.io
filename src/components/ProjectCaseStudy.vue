@@ -5,6 +5,7 @@ import { useLocale } from '../composables/useLocale';
 import ProjectArchitecture from './ProjectArchitecture.vue';
 import ProjectFigure from './ProjectFigure.vue';
 import ProjectVideoPlayer from './ProjectVideoPlayer.vue';
+import ProjectVideoStory from './ProjectVideoStory.vue';
 
 defineProps<{
  project: Project;
@@ -65,10 +66,14 @@ const activeVideo = ref('');
    </div>
   </section>
 
-  <section v-for="video in project.videos.slice(1)" :key="video.src" class="mt-14" :aria-label="video.title[locale]">
-   <h2 class="font-display text-xl font-bold tracking-tight">{{ video.title[locale] }}</h2>
-   <ProjectVideoPlayer :video="video" :active="activeVideo === video.src" class="mt-5" @play="activeVideo = video.src"/>
-  </section>
+  <ProjectVideoStory
+   v-for="video in project.videos.slice(1)"
+   :key="video.src"
+   :video="video"
+   :active="activeVideo === video.src"
+   class="mt-14"
+   @play="activeVideo = video.src"
+  />
 
   <ProjectArchitecture
    v-if="!leadImage || project.videos.length || project.features[locale].length"

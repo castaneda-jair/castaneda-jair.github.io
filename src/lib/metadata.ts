@@ -14,11 +14,8 @@ export function getMetadata(path: string, origin = site.url as string) {
   image: new URL(`/og/${project ? project.id : 'projects-preview'}.jpg`, origin).href,
  };
 }
-export function updateMetadata(path: string) {
- const metadata = getMetadata(path, import.meta.env.VITE_SITE_URL || site.url);
- document.documentElement.lang = metadata.locale;
- document.title = metadata.title;
- const tags = [
+export function getMetadataTags(metadata: ReturnType<typeof getMetadata>) {
+ return [
   ['name', 'description', metadata.description],
   ['property', 'og:type', 'website'], ['property', 'og:site_name', site.name],
   ['property', 'og:title', metadata.title], ['property', 'og:description', metadata.description],
@@ -28,10 +25,16 @@ export function updateMetadata(path: string) {
   ['property', 'og:image:alt', metadata.title], ['property', 'og:locale', metadata.locale === 'es' ? 'es_ES' : 'en_US'],
   ['name', 'twitter:card', 'summary_large_image'], ['name', 'twitter:title', metadata.title],
   ['name', 'twitter:description', metadata.description], ['name', 'twitter:image', metadata.image],
- ];
- for (const [attr, name, content] of tags) {
+ ] as const;
+}
+
+export function updateMetadata(path: string) {
+ const metadata = getMetadata(path, import.meta.env.VITE_SITE_URL || site.url);
+ document.documentElement.lang = metadata.locale;
+ document.title = metadata.title;
+ for (const [attr, name, content] of getMetadataTags(metadata)) {
   let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${name}"]`);
-  if (!tag) { tag = document.createElement('meta'); tag.setAttribute(attr!, name!); document.head.append(tag); }
-  tag.content = content!;
+  if (!tag) { tag = document.createElement('meta'); tag.setAttribute(attr, name); document.head.append(tag); }
+  tag.content = content;
  }
 }

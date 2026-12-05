@@ -12,7 +12,6 @@ const restoredPreview = projects.find(project => project.id === props.initialPre
 const selected = ref(restoredPreview?.id ?? projects[0]!.id);
 const animatePreview = ref(!restoredPreview);
 const projectReveal = restoredPreview ? undefined : 'up';
-const projectsContinue = ref(false);
 
 function selectPreview(id: string) {
  if (selected.value === id) return;
@@ -31,7 +30,6 @@ function selectPreview(id: string) {
     :initial-scroll-top="restoredPreview ? projectListScrollTop : undefined"
     class="mt-[70px] lg:mt-0"
     @preview="selectPreview"
-    @scroll-hint="projectsContinue = $event"
     @save-scroll="projectListScrollTop = $event"
    />
   </div>
@@ -41,9 +39,6 @@ function selectPreview(id: string) {
      <ProjectPreview :project="project"/>
     </div>
    </div>
-  </div>
-  <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-[5%] left-[12%] z-10 hidden lg:block">
-   <div v-show="projectsContinue" data-projects-fade class="sticky top-[calc(100dvh-6rem)] h-24 bg-linear-to-b from-transparent to-ink"></div>
   </div>
  </section>
 </template>

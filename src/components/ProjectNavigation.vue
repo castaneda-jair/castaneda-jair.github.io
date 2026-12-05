@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Project } from '../lib/content';
+import { homeSectionPath, projectPath } from '../lib/paths';
 import { projectPreviewLocation } from '../composables/navigation';
 import { useLocale } from '../composables/useLocale';
 
@@ -10,7 +11,7 @@ const chip = 'inline-flex min-h-[35px] items-center gap-2 rounded-[4px] bg-rule 
 
 <template>
  <nav class="flex flex-wrap items-center gap-[5px]" :aria-label="t('projects.title')">
-  <RouterLink :to="projectPreviewLocation(localize('/projects'), projectId)" :class="chip">← {{ t('projects.backToIndex') }}</RouterLink>
-  <RouterLink v-if="next" :to="localize(`/projects/${next.id}/`)" :class="chip">{{ t('projects.next') }}: {{ next.title }} →</RouterLink>
+  <RouterLink :to="projectPreviewLocation(localize(homeSectionPath('projects')), projectId)" :class="chip">← {{ t('projects.backToIndex') }}</RouterLink>
+  <RouterLink v-if="next" :to="localize(projectPath(next.id))" :class="chip">{{ t('projects.next') }}: {{ next.title }} →</RouterLink>
  </nav>
 </template>

@@ -5,17 +5,17 @@ import { useLocale } from '../composables/useLocale';
 import { activeSection, sectionRequest } from '../composables/navigation';
 import { localizePath, type Locale } from '../i18n/ui';
 import { site } from '../config/site';
+import { homeSectionPath, homeSections } from '../lib/paths';
 const { locale, t, localize } = useLocale();
 const route = useRoute();
 const open = ref(false);
 const isHome = computed(() => route.name === 'home');
 const current = computed(() => isHome.value ? activeSection.value : 'projects');
-const items = ['top', 'projects', 'experience', 'info'] as const;
 const names = { es: 'Español', en: 'English' };
 const locales: Locale[] = ['es', 'en'];
 function languagePath(code: Locale) {
  const path = route.path.replace(/^\/en(?=\/|$)/, '') || '/';
- const destination = isHome.value ? (activeSection.value === 'top' ? '/' : `/${activeSection.value}`) : path;
+ const destination = isHome.value ? homeSectionPath(activeSection.value) : path;
  return localizePath(destination, code);
 }
 watch(() => route.fullPath, () => { open.value = false; });
@@ -32,7 +32,7 @@ onBeforeUnmount(() => abort?.abort());
  <button type="button" data-sidenav-toggle :aria-expanded="open" aria-controls="sidenav-menu" class="absolute top-[45%] left-1/2 origin-center -translate-x-1/2 -rotate-90 text-sm whitespace-nowrap transition-[left] duration-300 group-data-open/nav:left-[calc(100%-1.5rem)] lg:hidden" @click="open = !open">{{ t(open ? 'nav.close' : 'nav.open') }}</button>
  <div id="sidenav-menu" class="pointer-events-none opacity-0 transition-opacity duration-300 group-data-open/nav:pointer-events-auto group-data-open/nav:opacity-100 lg:pointer-events-auto lg:opacity-100">
   <nav :aria-label="t('nav.label')"><ol class="absolute top-[36%] left-2 flex flex-col items-start gap-y-5 lg:fixed lg:top-[79px] lg:left-6 lg:flex-row lg:gap-x-1 xl:left-24 xl:gap-x-5">
-   <li v-for="item in items" :key="item"><RouterLink :to="localize(item === 'top' ? '/' : `/${item}`)" aria-current-value="" :data-sidenav-link="item" :aria-current="current === item ? 'location' : undefined" class="nav-text-link block rounded-full px-4 py-2 text-sm text-muted uppercase lg:px-3 lg:text-xs xl:px-4 xl:text-sm transition duration-300 hover:text-white active:text-accent aria-[current]:bg-gray-600/25 aria-[current]:font-semibold aria-[current]:text-white aria-[current]:shadow-md" @click="open = false; sectionRequest = { id: item }">{{ t(`nav.${item}`) }}</RouterLink></li>
+   <li v-for="item in homeSections" :key="item"><RouterLink :to="localize(homeSectionPath(item))" aria-current-value="" :data-sidenav-link="item" :aria-current="current === item ? 'location' : undefined" class="nav-text-link block rounded-full px-4 py-2 text-sm text-muted uppercase lg:px-3 lg:text-xs xl:px-4 xl:text-sm transition duration-300 hover:text-white active:text-accent aria-[current]:bg-gray-600/25 aria-[current]:font-semibold aria-[current]:text-white aria-[current]:shadow-md" @click="open = false; sectionRequest = { id: item }">{{ t(`nav.${item}`) }}</RouterLink></li>
   </ol></nav>
   <div class="absolute bottom-6 left-6 flex flex-col items-start gap-2 font-mono text-[10px] leading-relaxed text-muted uppercase lg:fixed xl:left-24">
    <nav data-lang-switcher :aria-label="t('lang.label')" class="flex items-center gap-3">

@@ -2,15 +2,16 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { projects } from './lib/content';
 import { trackPage } from './lib/analytics';
 import { updateMetadata } from './lib/metadata';
+import { homeSectionPath, homeSections, isHomeSection, projectPath } from './lib/paths';
 import HomeView from './views/HomeView.vue';
 import ProjectView from './views/ProjectView.vue';
 import NotFoundView from './views/NotFoundView.vue';
 export const router = createRouter({
  history: createWebHistory(),
  routes: [
-  { path: '/:locale(en)?/:section(projects|experience|info)?', name: 'home', component: HomeView },
+  { path: `/:locale(en)?/:section(${homeSections.slice(1).join('|')})?`, name: 'home', component: HomeView },
   { path: `/:locale(en)?/projects/:slug(${projects.map(p => p.id).join('|')})/`, name: 'project', component: ProjectView },
-  ...projects.map(p => ({ path: `/${p.id}/`, redirect: `/projects/${p.id}/` })),
+  ...projects.map(p => ({ path: `/${p.id}/`, redirect: projectPath(p.id) })),
   { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView },
  ],
  scrollBehavior(to, from, saved) {
@@ -25,8 +26,8 @@ router.beforeEach(to => {
  if (to.name !== 'home') return;
  const prefix = to.params.locale === 'en' ? '/en' : '';
  const section = to.hash.slice(1);
- if (['top', 'projects', 'experience', 'info'].includes(section)) {
-  return { path: prefix + (section === 'top' ? '/' : `/${section}`), query: to.query, replace: true };
+ if (isHomeSection(section)) {
+  return { path: prefix + homeSectionPath(section), query: to.query, replace: true };
  }
  if (to.params.section && to.path.endsWith('/')) return { path: to.path.slice(0, -1), query: to.query, replace: true };
 });

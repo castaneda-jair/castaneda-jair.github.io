@@ -5,13 +5,13 @@ import { projects } from '../lib/content';
 import { useLocale } from '../composables/useLocale';
 import { useReveal } from '../composables/useReveal';
 import { projectPreviewLocation } from '../composables/navigation';
+import { homeSectionPath } from '../lib/paths';
 import ProjectList from '../components/ProjectList.vue';
 import ProjectLinks from '../components/ProjectLinks.vue';
 import TechBadgeList from '../components/TechBadgeList.vue';
-import ProjectFigure from '../components/ProjectFigure.vue';
+import ProjectGallery from '../components/ProjectGallery.vue';
 import ProjectVideos from '../components/ProjectVideos.vue';
 import ProjectCaseStudy from '../components/ProjectCaseStudy.vue';
-import ProjectBentoGallery from '../components/ProjectBentoGallery.vue';
 import ProjectNavigation from '../components/ProjectNavigation.vue';
 import PageEndNavigation from '../components/PageEndNavigation.vue';
 import BackToTop from '../components/BackToTop.vue';
@@ -25,7 +25,7 @@ const next = computed(() => projects.length > 1 ? projects[(projects.findIndex(p
 const closing = ref(false);
 
 function showExperience() {
- return router.push(projectPreviewLocation(localize('/experience'), project.value.id));
+ return router.push(projectPreviewLocation(localize(homeSectionPath('experience')), project.value.id));
 }
 
 useReveal();
@@ -49,10 +49,7 @@ useReveal();
     <ProjectVideos v-if="project.videos.length" :key="project.id" :videos="project.videos" class="mt-12"/>
     <section v-if="project.features[locale].length" class="mt-[100px]" aria-labelledby="features-title"><h2 id="features-title" class="font-display text-xl leading-none font-bold tracking-[-0.04em] uppercase">{{ t('projects.features') }}</h2><ul class="mt-[30px] flex flex-col gap-y-[1em] text-xs leading-[1.8] font-bold"><li v-for="feature in project.features[locale]" :key="feature" class="relative pl-[1.5em] before:absolute before:top-[0.8em] before:left-0 before:h-px before:w-[1em] before:bg-rule">{{ feature }}</li></ul></section>
     </template>
-    <ProjectBentoGallery v-if="gallery.length && project.galleryLayout === 'bento'" :key="project.id" :title="project.title" :images="gallery"/>
-    <section v-else-if="gallery.length" class="mt-[100px] flex flex-col gap-2.5" :aria-label="t('projects.media')">
-     <ProjectFigure v-for="(image, i) in gallery" :key="image.src" :image="image" :fallback-alt="`${project.title} — ${i + 1}`" :loading="i === 0 && !project.videos.length ? 'eager' : 'lazy'" data-reveal="up"/>
-    </section>
+    <ProjectGallery :key="project.id" :title="project.title" :images="gallery" :layout="project.galleryLayout" :eager-first="!project.videos.length"/>
    </article>
   </div></div>
  </div>
