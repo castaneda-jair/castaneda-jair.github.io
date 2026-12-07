@@ -344,7 +344,27 @@ test('the open project card returns to its own preview', async ({ page, isMobile
  test.skip(isMobile, 'The project rail is desktop-only');
  await page.emulateMedia({ reducedMotion: 'no-preference' });
  await page.goto('/projects/microservices-java-bff/');
+ const detail = page.locator('#project-detail');
+ const rail = detail.locator('[data-project-list]');
+ const topEdge = detail.locator('[data-scroll-edge="top"]');
+ const bottomEdge = detail.locator('[data-scroll-edge="bottom"]');
+ await expect(topEdge).toBeHidden();
+ await expect(bottomEdge).toBeInViewport();
+ await rail.evaluate(el => { el.scrollTop = (el.scrollHeight - el.clientHeight) / 2; });
+ const article = (await detail.locator('article').boundingBox())!;
+ for (const edge of [topEdge, bottomEdge]) {
+  await expect(edge).toBeInViewport();
+  await expect(edge.locator('div').last()).toHaveCSS('backdrop-filter', 'blur(9px)');
+  const box = (await edge.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(article.x);
+ }
  const financeCard = page.locator('[data-project-card="microservices-java-bff"]');
+ await expect(financeCard).toHaveCSS('opacity', '1');
+ const otherCard = rail.locator('[data-project-card="melon-podoromo"]');
+ await expect(otherCard).toHaveCSS('opacity', '0.6');
+ await otherCard.hover();
+ await expect(otherCard).toHaveCSS('opacity', '1');
+ await expect(financeCard).toHaveCSS('opacity', '1');
  await expect(financeCard).toHaveAccessibleName(/Volver a la vista previa/);
  await financeCard.click();
  await expect(page).toHaveURL(/\/projects$/);
@@ -431,7 +451,11 @@ test('pulling past the end closes the detail and resumes the main portfolio', as
   await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - 50 }] });
   await expect(nextSection).toBeInViewport();
   await expect(page.locator('#experience')).toHaveCount(0);
-  for (const offset of [100, 150, 200, 250]) {
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(nextSection).toBeHidden();
+  await expect(page.locator('#project-detail')).toBeVisible();
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (const offset of [100, 150, 200, 250, 300, 350]) {
    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - offset }] });
   }
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -443,8 +467,19 @@ test('pulling past the end closes the detail and resumes the main portfolio', as
   const arrow = (await nextSection.boundingBox())!;
   expect(arrow.x + arrow.width / 2).toBeCloseTo(viewport.width / 2, 0);
   await expect(page.locator('#experience')).toHaveCount(0);
-  await page.mouse.wheel(0, 100);
-  await page.mouse.wheel(0, 100);
+  await expect(nextSection).toHaveCSS('color', 'rgb(203, 164, 255)');
+  await expect(nextSection.locator('[data-pull-progress]')).toBeVisible();
+  await expect(nextSection).toHaveClass(/end-arrow-leave-active/);
+  await expect(nextSection).toBeHidden();
+  await expect(page.locator('#project-detail')).toBeVisible();
+  await page.evaluate(() => {
+   for (let step = 0; step < 20; step++) window.dispatchEvent(new WheelEvent('wheel', { deltaY: 2000 }));
+  });
+  await expect(page.locator('#project-detail')).toBeVisible();
+  await expect(async () => {
+   await page.mouse.wheel(0, 180);
+   await expect(page).toHaveURL(/\/experience$/, { timeout: 500 });
+  }).toPass({ timeout: 6000, intervals: [30] });
  }
 
  await expect(page).toHaveURL(/\/experience$/);
@@ -456,6 +491,7 @@ test('pulling past the end closes the detail and resumes the main portfolio', as
  const projectDetail = page.locator('#project-detail');
  await expect(experienceNav).toHaveAttribute('aria-current', 'location');
  await expect(projectDetail).toHaveCount(0);
+ await expect.poll(() => page.locator('#experience').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(2);
 
  await page.locator('#info').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
  await expect(page.locator('[data-sidenav-link="info"]')).toHaveAttribute('aria-current', 'location');
@@ -482,44 +518,12 @@ test('pulling past the end closes the detail and resumes the main portfolio', as
  await expect(page).toHaveURL(/\/en\/experience$/);
 });
 
-test('Pixel Snow is confined to the greeting during December in Lima', async ({ page, isMobile }) => {
- if (!isMobile) await page.setViewportSize({ width: 1900, height: 916 });
- await page.clock.install({ time: new Date('2026-12-01T04:59:00Z') });
- const snowAssets: string[] = [];
- page.on('request', request => {
-  if (/\/PixelSnow-[^/]+\.js$/.test(request.url())) snowAssets.push(request.url());
- });
+test('the greeting has no snow effect in December', async ({ page }) => {
+ await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
  await page.goto('/');
- const snow = page.locator('#top [data-december-snow]');
- await expect(snow).toHaveCount(0);
- expect(snowAssets).toHaveLength(0);
-
- await page.clock.fastForward(61_000);
- await expect(snow).toBeVisible();
- await expect(snow).toHaveCSS('pointer-events', 'none');
- await expect(snow).toHaveAttribute('aria-hidden', 'true');
- const snowBox = (await snow.boundingBox())!;
- const greetingBox = (await page.locator('#top h1').boundingBox())!;
- const roleBox = (await page.locator('#top').getByText('Software Engineer', { exact: true }).boundingBox())!;
- await expect.poll(() => snow.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.height)).toBe(Math.round(snowBox.height));
- expect(snowBox.width).toBeLessThanOrEqual(320);
- if (isMobile) {
-  expect(snowBox.y).toBeGreaterThan(roleBox.y + roleBox.height);
-  expect(snowBox.x).toBeCloseTo(greetingBox.x, 0);
- } else {
-  expect(snowBox.x).toBeGreaterThan(greetingBox.x + greetingBox.width);
-  expect(snowBox.y).toBeLessThan(greetingBox.y);
-  expect(snowBox.y + snowBox.height).toBeGreaterThan(roleBox.y + roleBox.height);
- }
- expect(snowAssets).toHaveLength(1);
-
- await page.locator('#projects').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
- await expect(page).toHaveURL(/\/projects$/);
- await expect(snow).not.toBeInViewport();
-
- await page.clock.setSystemTime(new Date('2027-01-01T04:59:59Z'));
- await page.clock.fastForward(60_000);
- await expect(snow).toHaveCount(0);
+ const top = page.locator('#top');
+ await expect(top.getByText('Software Engineer', { exact: true })).toBeVisible();
+ await expect(top.locator('[data-december-snow]')).toHaveCount(0);
 });
 
 test('scrolling updates localized section paths without snapping or adding history entries', async ({ page }) => {

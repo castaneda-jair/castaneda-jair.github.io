@@ -7,7 +7,10 @@ const emit = defineEmits<{ advance: [] }>();
 const atEnd = ref(false);
 const showArrow = ref(false);
 const pull = ref(0);
-const threshold = 180;
+const swipeDistance = 280;
+const scrollDistance = 215.28;
+const scrollDuration = 418.6;
+let lastScrollAt: number | undefined;
 let idleTimer: ReturnType<typeof setTimeout> | undefined;
 let listeners: AbortController | undefined;
 let resizeObserver: ResizeObserver | undefined;
@@ -16,7 +19,9 @@ let advanced = false;
 
 function resetPull() {
  clearTimeout(idleTimer);
+ showArrow.value = false;
  pull.value = 0;
+ lastScrollAt = undefined;
 }
 
 function updateEnd() {
@@ -24,10 +29,7 @@ function updateEnd() {
  if (!page) return;
  const scrollable = page.scrollHeight - page.clientHeight;
  atEnd.value = scrollable > 2 && scrollable - page.scrollTop <= 2;
- if (!atEnd.value) {
-  showArrow.value = false;
-  resetPull();
- }
+ if (!atEnd.value) resetPull();
 }
 
 function canScrollWithin(target: EventTarget | null) {
@@ -47,19 +49,28 @@ function advance() {
 
 function pullPastEnd(delta: number, target: EventTarget | null, touch = false) {
  if (delta < 0) {
-  showArrow.value = false;
   resetPull();
   return;
  }
- if (!delta || !atEnd.value || advanced || document.querySelector('dialog[open]') || canScrollWithin(target)) return;
+ if (!delta || advanced) return;
+ updateEnd();
+ if (!atEnd.value || document.querySelector('dialog[open]') || canScrollWithin(target)) return;
 
  showArrow.value = true;
- pull.value = Math.min(threshold, pull.value + Math.min(delta, 72));
+ let increment = delta / swipeDistance;
+ if (!touch) {
+  const now = performance.now();
+  const elapsed = lastScrollAt === undefined ? 100 : now - lastScrollAt;
+  lastScrollAt = now;
+  // Limit both wheel spikes and dense bursts of events from a trackpad.
+  increment = Math.min(delta / scrollDistance, 72 / scrollDistance, elapsed / scrollDuration);
+ }
+ pull.value = Math.min(1, pull.value + increment);
  clearTimeout(idleTimer);
- if (pull.value >= threshold) {
+ if (pull.value >= 1) {
   if (!touch) advance();
  } else {
-  idleTimer = setTimeout(resetPull, 500);
+  idleTimer = setTimeout(resetPull, 900);
  }
 }
 
@@ -90,7 +101,9 @@ function onTouchMove(event: TouchEvent) {
 
 function onTouchEnd(event: TouchEvent) {
  trackTouch(event);
- if (!event.touches.length && pull.value >= threshold) advance();
+ if (event.touches.length) return;
+ if (pull.value >= 1) advance();
+ else resetPull();
 }
 
 onMounted(() => {
@@ -119,14 +132,37 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+ <Transition name="end-arrow">
  <button
   v-if="atEnd && showArrow"
   type="button"
   :aria-label="label"
-  :style="{ '--end-stretch': 1 + pull / 420 }"
-  class="fixed bottom-20 left-1/2 z-40 grid size-12 -translate-x-1/2 cursor-pointer place-items-center rounded-full border border-accent/40 bg-chip text-white shadow-lg outline-offset-4 hover:border-accent hover:text-accent motion-safe:origin-bottom motion-safe:scale-y-[var(--end-stretch)] motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-out min-[360px]:bottom-6"
+  :style="{ '--end-stretch': 1 + pull * 0.4 }"
+  :class="pull > 0 ? 'border-accent/50 bg-accent/15 text-accent' : 'border-accent/40 bg-chip text-white'"
+  class="fixed bottom-20 left-1/2 z-40 grid size-12 -translate-x-1/2 cursor-pointer place-items-center rounded-full border shadow-lg outline-offset-4 hover:border-accent hover:text-accent motion-safe:origin-bottom motion-safe:scale-y-[var(--end-stretch)] motion-safe:transition-[scale,color,background-color,border-color] motion-safe:duration-200 motion-safe:ease-out min-[360px]:bottom-6"
   @click="advance"
  >
   <Icon name="arrow-left" class="-rotate-90" :size="20"/>
+  <svg v-if="pull > 0" data-pull-progress aria-hidden="true" viewBox="0 0 48 48" class="pointer-events-none absolute inset-0 size-full -rotate-90">
+   <circle cx="24" cy="24" r="23" pathLength="100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" :stroke-dasharray="`${pull * 100} 100`"/>
+  </svg>
  </button>
+ </Transition>
 </template>
+
+<style scoped>
+.end-arrow-leave-active {
+ pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+ .end-arrow-leave-active {
+  transition: scale 260ms ease-out, opacity 260ms ease-out;
+ }
+
+ .end-arrow-leave-to {
+  scale: 0.55;
+  opacity: 0;
+ }
+}
+</style>
